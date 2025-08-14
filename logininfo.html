@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Acha Wala Login System</title>
+<style>
+    body {
+        margin: 0;
+        font-family: 'Segoe UI', sans-serif;
+        background: linear-gradient(135deg, #1CB5E0, #000851);
+        height: 100vh;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+    }
+    .container {
+        background: rgba(255, 255, 255, 0.15);
+        padding: 25px;
+        border-radius: 15px;
+        backdrop-filter: blur(10px);
+        box-shadow: 0 8px 25px rgba(0,0,0,0.2);
+        text-align: center;
+        width: 300px;
+        animation: fadeIn 0.5s ease-in-out;
+        color: white;
+    }
+    @keyframes fadeIn {
+        from {opacity: 0; transform: scale(0.9);}
+        to {opacity: 1; transform: scale(1);}
+    }
+    h2 {
+        margin-bottom: 15px;
+    }
+    input {
+        width: 100%;
+        padding: 10px;
+        margin: 8px 0;
+        border-radius: 8px;
+        border: none;
+        outline: none;
+        font-size: 14px;
+    }
+    button {
+        width: 100%;
+        padding: 10px;
+        margin-top: 10px;
+        border: none;
+        border-radius: 8px;
+        font-weight: bold;
+        cursor: pointer;
+        background: #00c6ff;
+        color: white;
+        font-size: 15px;
+        transition: background 0.3s;
+    }
+    button:hover {
+        background: #0072ff;
+    }
+    .link {
+        display: block;
+        margin-top: 10px;
+        cursor: pointer;
+        color: #fffb00;
+        font-size: 13px;
+        text-decoration: underline;
+    }
+</style>
+</head>
+<body>
+
+<!-- LOGIN / REGISTER FORM -->
+<div class="container" id="authContainer">
+    <h2 id="formTitle">Login</h2>
+    <input type="text" id="username" placeholder="Username">
+    <input type="password" id="password" placeholder="Password">
+    <button id="authBtn" onclick="authenticate()">Login</button>
+    <span class="link" onclick="toggleForm()" id="toggleText">Don't have an account? Register</span>
+</div>
+
+<!-- SECURED PAGE -->
+<div class="container" id="securePage" style="display:none;">
+    <h2>Welcome 🎉</h2>
+    <p id="welcomeUser"></p>
+    <button onclick="logout()">Logout</button>
+</div>
+
+<script>
+    let isLogin = true;
+
+    function toggleForm() {
+        isLogin = !isLogin;
+        document.getElementById("formTitle").innerText = isLogin ? "Login" : "Register";
+        document.getElementById("authBtn").innerText = isLogin ? "Login" : "Register";
+        document.getElementById("toggleText").innerText = isLogin ? "Don't have an account? Register" : "Already have an account? Login";
+    }
+
+    function authenticate() {
+        const username = document.getElementById("username").value.trim();
+        const password = document.getElementById("password").value.trim();
+
+        if (!username || !password) {
+            alert("Please fill in all fields!");
+            return;
+        }
+
+        if (isLogin) {
+            const storedUser = JSON.parse(localStorage.getItem(username));
+            if (storedUser && storedUser.password === password) {
+                sessionStorage.setItem("loggedInUser", username);
+                showSecurePage(username);
+            } else {
+                alert("Invalid username or password!");
+            }
+        } else {
+            if (localStorage.getItem(username)) {
+                alert("Username already exists!");
+                return;
+            }
+            localStorage.setItem(username, JSON.stringify({password}));
+            alert("Registration successful! Please log in.");
+            toggleForm();
+        }
+    }
+
+    function showSecurePage(username) {
+        document.getElementById("authContainer").style.display = "none";
+        document.getElementById("securePage").style.display = "block";
+        document.getElementById("welcomeUser").innerText = Hello, ${username}!;
+    }
+
+    function logout() {
+        sessionStorage.removeItem("loggedInUser");
+        document.getElementById("securePage").style.display = "none";
+        document.getElementById("authContainer").style.display = "block";
+    }
+
+    // Auto-login if already in session
+    window.onload = () => {
+        const loggedInUser = sessionStorage.getItem("loggedInUser");
+        if (loggedInUser) {
+            showSecurePage(loggedInUser);
+        }
+    }
+</script>
+
+</body>
+</html>
